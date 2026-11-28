@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo PAN Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#1d2433;font-size:14px}
+.demo{background:#b3261e;color:#fff;text-align:center;padding:6px;font-weight:bold;font-size:13px}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}.note{background:#fff7e0;border:1px solid #f0d58a;padding:10px;border-radius:6px;font-size:12.5px}
+form,.card{background:#fff;border:1px solid #d7dee8;border-radius:8px;padding:16px;margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.row.one{grid-template-columns:1fr}
+label{display:block;font-weight:bold;margin-bottom:4px}label i{color:#b3261e;font-style:normal}
+input[type=text],input[type=email],select{width:100%;padding:9px;border:1px solid #9aa7b8;border-radius:4px;font-size:14px}
+small{color:#5b6677;display:block;margin-top:3px}.ai{outline:3px solid #f5a623;background:#fff8e1}.need{outline:3px solid #d93025;background:#fdecea}
+button{padding:10px 22px;border:0;border-radius:4px;font-size:14px;cursor:pointer;margin-right:8px}
+#submitBtn{background:#1a4fa3;color:#fff}.reset{background:#e1e6ee}
+.err{color:#b3261e;margin:8px 0;font-weight:bold}.ok{border-left:6px solid #138808}.tok{font-size:34px;letter-spacing:3px;font-weight:bold;color:#1a4fa3}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<div class="demo">DEMO PORTAL: hackathon prototype. Not the real website, not affiliated with any government body.</div>
+<div class="wrap">
+<h1>Online PAN application</h1>
+<div class="note">If Name as per Aadhaar contains initials, enter the full expanded name. Name as per Aadhaar will be printed on your PAN card.</div>
+<div id="formBox"><form id="f" onsubmit="return false">
+<div class="row">
+ <div><label>Select PAN Application Type <i>*</i></label><select id="app_type" onchange="toggle()"><option value="">----Please Select------</option><option value="FORM93">New PAN - Form No. 93 (Indian Citizen)</option><option value="FORM94">New PAN - Form No. 94 (Indian Entity)</option><option value="FORM95">New PAN - Form No. 95 (Foreign Citizen)</option><option value="FORM96">New PAN - Form No. 96 (Foreign Entity)</option><option value="CHANGE">Changes or Correction in existing PAN Data / Reprint of PAN Card</option></select></div>
+ <div><label>Select Applicant Category <i>*</i></label><select id="category"><option value="">----Please Select------</option><option value="INDIVIDUAL">INDIVIDUAL</option><option>ASSOCIATION OF PERSONS</option><option>BODY OF INDIVIDUALS</option><option>COMPANY</option><option>TRUST</option><option>LIMITED LIABILITY PARTNERSHIP</option><option>FIRM</option><option>GOVERNMENT</option><option>HINDU UNDIVIDED FAMILY</option><option>LOCAL AUTHORITY</option></select></div>
+</div>
+<h3>Applicant information</h3>
+<div class="row"><div><label>First Name</label><input type="text" id="first_name"><small>As per Aadhaar</small></div><div><label>Middle Name</label><input type="text" id="middle_name"></div></div>
+<div class="row"><div><label>Last Name / Surname <i>*</i></label><input type="text" id="last_name"></div><div><label>Date of Birth (DD/MM/YYYY) <i>*</i></label><input type="text" id="dob" placeholder="DD/MM/YYYY"></div></div>
+<div class="row"><div><label>Email ID <i>*</i></label><input type="email" id="email"><small>Your ePAN will be sent to this Email ID</small></div><div><label>Mobile Number <i>*</i></label><input type="text" id="mobile" maxlength="10"><small>Status updates come on this number</small></div></div>
+<div class="row"><div><label>Whether Citizen of India <i>*</i></label><label style="font-weight:normal"><input type="radio" name="citizen" id="citizen_yes" value="Yes"> Yes</label> <label style="font-weight:normal"><input type="radio" name="citizen" id="citizen_no" value="No"> No</label></div>
+<div id="panRow" style="display:none"><label>PAN NUMBER <i>*</i></label><input type="text" id="pan_no" maxlength="10"></div></div>
+<div class="row one"><label style="font-weight:normal"><input type="checkbox" id="consent"> I consent to my personal data being processed for this demo, and I have read the privacy policy. <i>*</i></label></div>
+<div class="row"><div><label>Select Language</label><select id="language"><option>English</option><option>Hindi</option><option>Gujarati</option><option>Marathi</option><option>Tamil</option><option>Telugu</option><option>Bengali</option></select></div>
+<div><label style="font-weight:normal"><input type="checkbox" id="captcha"> I'm not a robot (demo captcha) <i>*</i></label></div></div>
+<div id="err" class="err"></div>
+<button id="submitBtn" onclick="submitForm()">Submit</button><button class="reset" onclick="document.getElementById('f').reset();toggle()">Reset</button>
+</form></div>
+<div id="done" class="card ok" style="display:none"><h2>Application received (demo)</h2><p>Your token number:</p><div class="tok" id="token"></div><p>Keep this token to resume your application. This is a demo, no real PAN application was made.</p></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function toggle(){$('panRow').style.display=$('app_type').value==='CHANGE'?'block':'none'}
+function submitForm(){
+ const miss=[];
+ if(!$('app_type').value)miss.push('Application Type');if(!$('category').value)miss.push('Applicant Category');
+ if(!$('last_name').value.trim())miss.push('Last Name');
+ if(!/^\d{2}\/\d{2}\/\d{4}$/.test($('dob').value))miss.push('Date of Birth (DD/MM/YYYY)');
+ if(!/^\S+@\S+\.\S+$/.test($('email').value))miss.push('valid Email ID');
+ if(!/^[6-9]\d{9}$/.test($('mobile').value))miss.push('10-digit Mobile Number');
+ if(!document.querySelector('input[name=citizen]:checked'))miss.push('Citizen of India');
+ if(!$('consent').checked)miss.push('Consent');if(!$('captcha').checked)miss.push('Captcha');
+ if(miss.length){$('err').textContent='Please fix: '+miss.join(', ');return}
+ $('err').textContent='';$('formBox').style.display='none';$('done').style.display='block';
+ $('token').textContent=String(Math.floor(100000+Math.random()*900000));
+}
+</script></body></html>

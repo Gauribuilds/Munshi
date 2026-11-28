@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Munshi — Multilingual Voice Form Assistant</title>
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="mark">मु</div><div><h1>MUNSHI <span>मुंशी</span></h1><p>Aapka digital munshi, form bharna ab aasaan.</p></div></div>
+  <div class="demo-tag">HACKATHON DEMO · MOCK PORTAL</div>
+</header>
+
+<main class="layout">
+  <section class="assistant panel">
+    <div class="section-head"><div><small>HANDS-FREE VOICE ASSISTANT</small><h2 id="assistantTitle">नमस्ते! मैं मुंशी हूँ।</h2></div><span class="status-dot" id="statusDot"></span></div>
+    <div class="character" id="character" data-state="idle">
+      <div class="aura"></div>
+      <img id="munshiImage" src="assets/idle.jpg" alt="Munshi, moustached Indian assistant in a navy Nehru jacket and white kurta">
+      <div class="bubble" id="bubble">शुरू करने के लिए नीचे Start / शुरू करें बटन दबाइए।</div>
+      <div class="state" id="stateLabel">तैयार हूँ</div>
+    </div>
+    <div class="controls">
+      <button class="speak-btn" id="startBtn">▶ Start / शुरू करें</button>
+      <button class="secondary-btn" id="stopBtn">⏹ Stop / रोकें</button>
+    </div>
+    <div class="heard"><b>आपने कहा / Heard:</b><span id="transcript">अभी कुछ नहीं सुना</span></div>
+    <p class="notice" id="notice">Start दबाने के बाद मुंशी हर सवाल के बाद अपने आप आपकी आवाज़ सुनेगा।</p>
+    <div class="typed">
+      <label for="typedAnswer">माइक काम न करे? यहाँ जवाब लिखें / Type fallback</label>
+      <div class="typed-row"><input id="typedAnswer" placeholder="अपना जवाब यहाँ लिखें / Type here…"><button id="sendTyped" class="secondary-btn">Send</button></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-line"><span id="progressBar"></span></div><small id="progressText">फॉर्म शुरू नहीं हुआ</small></div>
+  </section>
+
+  <section class="portal panel">
+    <div class="portal-head">
+      <div><small>LIVE FORM FILLING</small><h2 id="portalHeading">Demo Government Portal</h2></div>
+      <span class="demo-label" id="activeLangTag">AUTO-LISTEN MODE</span>
+    </div>
+    <p class="portal-caption">Munshi आपके जवाब इस mock form में भरता हुआ दिखाई देगा। आप चाहें तो form में बदलाव भी कर सकते हैं।</p>
+
+    <div id="portalPlaceholder" style="flex:1;display:grid;place-items:center;border:1px dashed #304c70;border-radius:12px;padding:30px;text-align:center;color:#91a2ba;">
+      <div>
+        <h3 style="color:#dceaff;margin:0 0 8px;">फॉर्म चुनने की प्रतीक्षा है / Waiting for Form Selection</h3>
+        <p style="margin:0;font-size:13px;">Start दबाएँ, अपनी भाषा चुनें (Hindi / English), और बताएँ कि आप PAN Card भरना चाहते हैं या Ration Card।</p>
+      </div>
+    </div>
+
+    <div id="idUploadBox" hidden style="background:#0b1420;border:1px solid #38577c;border-radius:14px;padding:18px;margin-bottom:14px;">
+      <small style="color:#7faee9;font-weight:800;letter-spacing:.12em;">STEP 3 · SAMPLE ID AUTOFILL (DEMO)</small>
+      <h3 style="margin:6px 0 8px;font-size:18px;" id="idUploadTitle">पहचान पत्र अपलोड करें / Upload Sample ID Card</h3>
+      <p style="color:#a9bbd2;font-size:13px;margin:0 0 12px;" id="idUploadDesc">
+        केवल नाम और जन्म तिथि पढ़ने के लिए एक सैंपल कार्ड चुनें। कोई भी ID नंबर सेव नहीं किया जाएगा।
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input type="file" id="idFileInput" accept="image/*" style="color:#dceaff;font-size:13px;">
+        <button id="skipIdBtn" class="secondary-btn" type="button">Skip ID / आवाज़ से भरें</button>
+      </div>
+      <p id="idStatusText" style="color:#70c7ff;font-size:12px;margin:10px 0 0;"></p>
+    </div>
+
+    <iframe id="portalFrame" src="about:blank" title="Mock Government Portal" hidden></iframe>
+  </section>
+</main>
+
+<footer>Munshi is an independent hackathon prototype. This is not an official government service. Do not enter real Aadhaar, PAN or other sensitive information.</footer>
+
+<div class="modal-backdrop" id="reviewModal" hidden>
+  <section class="review-modal" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <button class="close" id="closeReview" aria-label="Close">×</button>
+    <small>FINAL HUMAN CHECK</small><h2 id="reviewTitle">कृपया अपनी जानकारी जाँच लें</h2>
+    <p>मुंशी ने ये जानकारी भरी है। सही होने पर बोलें “हाँ, जानकारी सही है” या नीचे Confirm दबाएँ।</p>
+    <div id="reviewRows" class="review-rows"></div>
+    <div class="review-actions"><button id="editBtn" class="secondary-btn">बदलाव करें</button><button id="confirmBtn" class="speak-btn">हाँ, Submit करें</button></div>
+    <p class="modal-hint" id="confirmHint">आपकी अनुमति के बिना form submit नहीं होगा।</p>
+  </section>
+</div>
+
+<script src="voice.js?v=3"></script>
+<script src="app.js?v=3"></script>
+</body></html>

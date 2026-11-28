@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Ration Card Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#1d2433;font-size:14px}
+.demo{background:#136f3a;color:#fff;text-align:center;padding:6px;font-weight:bold;font-size:13px}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}.note{background:#eef8f1;border:1px solid #a3d9b5;padding:10px;border-radius:6px;font-size:12.5px}
+form,.card{background:#fff;border:1px solid #d7dee8;border-radius:8px;padding:16px;margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.row.one{grid-template-columns:1fr}
+label{display:block;font-weight:bold;margin-bottom:4px}label i{color:#b3261e;font-style:normal}
+input[type=text],select{width:100%;padding:9px;border:1px solid #9aa7b8;border-radius:4px;font-size:14px}
+.ai{outline:3px solid #f5a623;background:#fff8e1}
+button{padding:10px 22px;border:0;border-radius:4px;font-size:14px;cursor:pointer;margin-right:8px}
+#submitBtn{background:#136f3a;color:#fff}.reset{background:#e1e6ee}
+.err{color:#b3261e;margin:8px 0;font-weight:bold}.ok{border-left:6px solid #138808}.tok{font-size:34px;letter-spacing:3px;font-weight:bold;color:#136f3a}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<div class="demo">DEMO PORTAL: National Food Security / Ration Card Application Prototype (Not an official site).</div>
+<div class="wrap">
+<h1>New Ration Card Application</h1>
+<div class="note">Demo prototype for voice-assisted public distribution services. Do not enter real Aadhaar numbers.</div>
+<div id="formBox"><form id="f" onsubmit="return false">
+<div class="row one">
+  <div><label>Select Ration Card Category <i>*</i></label>
+    <select id="card_type">
+      <option value="">---- Please Select ----</option>
+      <option value="PHH">Priority Household (PHH)</option>
+      <option value="AAY">Antyodaya Anna Yojana (AAY)</option>
+      <option value="APL">General / Above Poverty Line (APL)</option>
+    </select>
+  </div>
+</div>
+<h3>Head of Family Details</h3>
+<div class="row">
+  <div><label>First Name <i>*</i></label><input type="text" id="first_name"></div>
+  <div><label>Last Name / Surname <i>*</i></label><input type="text" id="last_name"></div>
+</div>
+<div class="row">
+  <div><label>Father / Husband Name <i>*</i></label><input type="text" id="father_name"></div>
+  <div><label>Date of Birth (DD/MM/YYYY) <i>*</i></label><input type="text" id="dob" placeholder="DD/MM/YYYY"></div>
+</div>
+<div class="row">
+  <div><label>Total Family Members <i>*</i></label><input type="text" id="family_members" placeholder="e.g. 4"></div>
+  <div><label>Annual Family Income (₹) <i>*</i></label><input type="text" id="income" placeholder="e.g. 90000"></div>
+</div>
+<div class="row">
+  <div><label>Full Village / City Address <i>*</i></label><input type="text" id="address"></div>
+  <div><label>Mobile Number <i>*</i></label><input type="text" id="mobile" maxlength="10"></div>
+</div>
+<div class="row one">
+  <label style="font-weight:normal"><input type="checkbox" id="consent"> I declare that the above household details are true for this hackathon demo. <i>*</i></label>
+</div>
+<div class="row one">
+  <label style="font-weight:normal"><input type="checkbox" id="captcha"> I'm not a robot (demo captcha) <i>*</i></label>
+</div>
+<div id="err" class="err"></div>
+<button id="submitBtn" onclick="submitForm()">Submit Application</button>
+<button class="reset" onclick="document.getElementById('f').reset()">Reset</button>
+</form></div>
+<div id="done" class="card ok" style="display:none">
+  <h2>Ration Card Application Received (Demo)</h2>
+  <p>Your reference slip number:</p>
+  <div class="tok" id="token"></div>
+  <p>This is a hackathon demo receipt. No real government record was created.</p>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function submitForm(){
+  const miss=[];
+  if(!$('card_type').value) miss.push('Card Category');
+  if(!$('first_name').value.trim()) miss.push('First Name');
+  if(!$('last_name').value.trim()) miss.push('Last Name');
+  if(!$('father_name').value.trim()) miss.push('Father/Husband Name');
+  if(!/^\d{2}\/\d{2}\/\d{4}$/.test($('dob').value)) miss.push('Date of Birth (DD/MM/YYYY)');
+  if(!$('family_members').value.trim()) miss.push('Family Members');
+  if(!$('income').value.trim()) miss.push('Annual Income');
+  if(!$('address').value.trim()) miss.push('Address');
+  if(!/^[6-9]\d{9}$/.test($('mobile').value)) miss.push('10-digit Mobile Number');
+  if(!$('consent').checked) miss.push('Consent');
+  if(!$('captcha').checked) miss.push('Captcha');
+  if(miss.length){$('err').textContent='Please fix: '+miss.join(', ');return;}
+  $('err').textContent='';$('formBox').style.display='none';$('done').style.display='block';
+  $('token').textContent='RC-'+Math.floor(100000+Math.random()*900000);
+}
+</script></body></html>
